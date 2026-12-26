@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sylhet Rent A Car — Invoice Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --muted-foreground: #64748b;
+      --primary: #02335b;
+      --primary-foreground: #ffffff;
+      --accent: #f1f5f9;
+      --inv-accent: #02335b;
+      --inv-secondary: #1f777b;
+      --inv-accent-soft: #eef5f8;
+    }
+    .invoice-paper {
+      background: #ffffff;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .inv-accent-text { color: var(--inv-accent); }
+    .inv-accent-bg { background-color: var(--inv-accent); }
+    .inv-accent-soft-bg { background-color: var(--inv-accent-soft); }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .print-only-wrap {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .invoice-paper {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+    <!-- Top Bar -->
+    <header class="no-print flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="data:image/jpeg;base64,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" alt="Sylhet Rent A Car Logo" class="w-10 h-10 rounded-lg object-cover border border-[var(--border)] bg-white shrink-0" />
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold truncate">Sylhet Rent A Car — Invoice Generator</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            fb.com/rentacarsylhet24 • 01621-156548 • Islampur, Mejortila Bazar, Sylhet 3100
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs">
+          <span class="text-[var(--muted-foreground)]">Theme:</span>
+          <button type="button" data-theme-btn="navy" class="px-2 py-0.5 rounded font-medium bg-[#02335b] text-white">Logo Navy</button>
+          <button type="button" data-theme-btn="teal" class="px-2 py-0.5 rounded font-medium hover:bg-[var(--accent)]">Logo Teal</button>
+          <button type="button" data-theme-btn="indigo" class="px-2 py-0.5 rounded font-medium hover:bg-[var(--accent)]">Indigo</button>
+        </div>
+        <button type="button" id="resetDemoBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">
+          Reset Demo
+        </button>
+        <button type="button" id="printBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+          Print / Save PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Editor Form -->
+      <section class="no-print lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <form id="invoiceForm" class="space-y-4" novalidate>
+          <fieldset class="space-y-3">
+            <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Invoice Metadata</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="invNumber" class="block text-xs font-medium mb-1">Invoice Number</label>
+                <input id="invNumber" name="invNumber" type="text" value="24563" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="invDate" class="block text-xs font-medium mb-1">Invoice Date</label>
+                <input id="invDate" name="invDate" type="date" value="2026-12-26" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="dueDate" class="block text-xs font-medium mb-1">Trip / Due Date</label>
+                <input id="dueDate" name="dueDate" type="date" value="2026-12-28" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="currency" class="block text-xs font-medium mb-1">Currency</label>
+                <select id="currency" name="currency" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm">
+                  <option value="BDT" selected>BDT (৳)</option>
+                  <option value="USD">USD ($)</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="space-y-3 pt-2 border-t border-[var(--border)]">
+            <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Bill To (Customer)</legend>
+            <div>
+              <label for="custName" class="block text-xs font-medium mb-1">Customer Name</label>
+              <input id="custName" name="custName" type="text" autocomplete="name" value="Md. Rakibul Islam" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="custPhone" class="block text-xs font-medium mb-1">Phone Number</label>
+                <input id="custPhone" name="custPhone" type="tel" autocomplete="tel" value="01711-234567" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="custEmail" class="block text-xs font-medium mb-1">Email (optional)</label>
+                <input id="custEmail" name="custEmail" type="email" autocomplete="email" placeholder="customer@email.com" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="tripDetails" class="block text-xs font-medium mb-1">Trip Route / Details</label>
+              <input id="tripDetails" name="tripDetails" type="text" value="Sylhet – Jaflong – Ratargul (Round Trip, Full Day)" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+            </div>
+          </fieldset>
+
+          <fieldset class="space-y-2.5 pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between">
+              <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Line Items</legend>
+              <button type="button" id="addItemBtn" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                + Add Item
+              </button>
+            </div>
+            <div id="itemsEditor" class="space-y-2"></div>
+          </fieldset>
+
+          <fieldset class="space-y-3 pt-2 border-t border-[var(--border)]">
+            <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Payment &amp; Note</legend>
+            <div>
+              <label for="advancePaid" class="block text-xs font-medium mb-1">Advance Paid</label>
+              <input id="advancePaid" name="advancePaid" type="text" inputmode="decimal" value="3000" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="footerNote" class="block text-xs font-medium mb-1">Footer Note</label>
+              <textarea id="footerNote" name="footerNote" rows="2" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm">Thank you for choosing Sylhet Rent A Car! Extra charges apply for routes outside your booked destination. Booking amount is non-refundable.</textarea>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+
+      <!-- Live Invoice Preview (matches Invoice_24563.pdf style) -->
+      <section class="lg:col-span-7 print-only-wrap">
+        <div class="invoice-paper rounded-xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-6">
+          <!-- Top Header -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAC0ALQDASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAAAgADBwgBBQYECf/EAEoQAAEDAwMCAwYDAwcGDwAAAAECAwQABREGEiEHMRNBUQgUImFxkRUygRZCoSNSYnKCsdEXJDSSwfAzNThDRFRjc5OjsrPS4fH/xAAaAQACAwEBAAAAAAAAAAAAAAAAAgEDBAUG/8QAMhEAAgIBAwEGBQMDBQAAAAAAAQIAAxEEEiExBRNBUWFxIoGh0eEVMvAUI5EzQrHB8f/aAAwDAQACEQMRAD8AtcheaMKyaYSKfQMiq8CW5hDkVkIo0Jp1KeKIRjZTzbhAwaztoSKOsI74gpt1zjCaAihIqNsMwCOSSaA96NVAqmhAXTZHNOGsYFEI2UUtlPBIrO0UQjSUUYRTgSKMDiiEbSmjxRBNEE0QgCiFFsFYKcUQiBo0mmvOiBxSQj2aVN7hSqMRszxJHNPtCm0AU83xVkQR5Ap1I4oEdqcHY0pEmCoUCqNRplSsCpxCJRpsmkpdRJ1G6qXBOolaE6a21F+1UQRIdPMW3DzU6rsVDzBOB55Pw09dbOcCI9ioMmSHqnUlh0xbjcdQXeHbI3kuQ4E7vkkd1H5AGose64vX19cbptoO/aqKTj3tTfu0UH+sQTj67a9Ok+ituNwGpepNzd1lqFfxKXMJ90YP81DZwCB88D0SK7h/V2mba4i3ofCWmhtAjMZab+Q28fYVeqoOFG4/T7/8TO9jdWIUfWR9757Rl0O9q1aJsCD2Q+6p9Y+uCoVkwPaPa+NF+0LJ89ioykj77BUu2+XDuEYSYMlqQ0f3mznHyPofrXpCaU3EcbR/iOKQRkMf8yFzrHrrYPjv3TO2X2Mn87tkmfHj1CCVE/6tbfSfXXQt5ni13R6Zpi652qh3lnwMK9Av8v321KW0VotY6S03q+CYOpbJFuTWMJU6j40fNKx8ST9DR3lbfuXHt9jDu7F/a2febttYUlK0kKSoZSQcgj1B8xToNQOvR/UPpNJTL6dy5Gq9LlY8bTs5zL7AJ7sL/wAMfNKu9S7p3UVrv8eY5bpbbhgylwpgCshl9sDegnscZ/MOD5Uj17eVOR/OsdLM8MMGboKTv27huxnGecU8mqmaL6nS7z7WS5aZkmRaZinbPEaaWkthkfkV3wU70lzIOTu49Ktg0rIpr6GpIDeIzIpvW4EjwOI5WDRDmkRVEujKhzWKNfegNBhFSoSflSoxCNpp1BpoUY7VMUR9CsCi8TA70wk8UiaI0cW5UW2/rDZ5HUvV2ln0oai6egGV7yDkvKaGZA74wnKQPMkKrrdYawsWlTGF3lqZdk7iylLKnCduMkhPOORVGno+o42rr/MLkFx25Mym5K25O1t1MgKJCCr4hkjODzxg9zWvS0Lbu3Tn6vWLSQAfeWA6gda5d80JpyJoxBtt31S24FynnAEW1CFlDo8TgeJnz7gEHGSmj0BJsGhrEbBZLxAbkkh2dJQtKpMlzONy1ZJxnOE+X1JJgzS0F2RoiLAubBZDUp6TFcSoblIdQ2CCPTLYPrQv2BsAlqYkY/dcRj+6uolGnAKE45/8nB1HalneZUZ/nMsHN1E3cHN78iZMB/fPxJ/QZpj3u2LHxOKbPotsiq+Li3mPF93YedXGKt+xh4lJPHOB9BT1p1NfbSlxlmSpSVclEhO/afUZ5BrSulUj4GmT9QJPxCWFgTWIjhkQbp7uvGCptwoJ+vrXtRrm4W1JdN4fdaQMq8dG5H6lWMfeq8vaw1NNltLjyFNKSAPCjt/Co+pHOc15PcLzID3vUlSEOqC3vGfzuI5BUMmkfSIP9QiOO02X9ks7I6ryUxBKLMZqMEBSnwApOPXJVjFKd1Ybs0US7pMilpSglKDHUFk9+Anmqvu23dCU1HuKnN2EkAFLW3Oe5PPPPAxmhFuQnAfmrdXjHCT/AHmqhpNL5/SMe2NQPeWlT1et0i1z5MSVbJTrVtkzGWGnCHVFporxgng8eePOq09BNbTdMw9dE3BuO3KsLzwdcVuUJQUEtFKTncpSnSDkHjk8A14piY0XTt7Q0h92RIheC2A4EgZcQpRPGT8KD8I75ribGxcXZRhQ28G4IMYlxOEqBKVfmxxghJz5fQ0yaaoBgvQ4+k109oPcqux5GZ42F7FoWFLRsIIUjhScHuPmPL519LdLXJi8actl2il4sTYjUhovJwspUgEbh688/Ovnu3oa+uLbYjG3vSnCR4AmthScbsk7iAB8OOT3Un1FX06ZWxNi6d6etKXPE90tzLSl+KHAVbcqwpPCgFEgEccVm7VZGC4PM6HZWQWBnVA0iaaSqjBrjTszCu9NqozWFUsIFKkaVTmEHGKKkRWMc1MJkUqyO1CaISp3tT6jlNdUlQZAlsRokRpLPipJaXuGStOcjknGRjO3ntUXpupbClBlKwvAJZAII+aT9T2rouv0lFp6z6ihPx5qEOyQ+lUnCvEDiQdycd0E5CfPAx3FFA0jatKwWdT6pZeLkhClwbGghKn9vdbgPCEDjJIwDxhSspHcqVFrXI6/WeN1FFl2pc9PfpNXaoF2uqEO2m3S3WXB8D7CFFkn0JPCf1z+lbVGktaKSCu24Qf3lSGk4+o3n+GR8q6r9pVrtnvM7UE23qQ1vVEgJEZtvAzsSoJKzjtkq/QU1pW76jb04xd3Nf6hgvukr3G5lTTYz8KClwlJOME+uanbZ6QXTabPJJ9sTn29F6v3BXusfBP/AFpv/H/f5dq9DmkL4CDNix5IHJbEhvt81qUMfoK63WfWvqFH0BAv1kuluEuDOctd5fbjpdS6opC47oBJSApKVjgfmHzxXB3Lrj1eQ3Edl60djpkoKylmCwkox2H5ecgikRL35GBND6PRpjJbn2nsfsN9Q2G2rcz2A2symgj59l5x25xknyrUzbXc4iPFuUCUAk53qbPhJ+hwQfqa80rrB1TnlwwNY3eY20jc6XY0fAHrt2du9Px9Za4udrbnQ9SpceUMKS7BYQdw7je2hJ+9WCi4dcfWZ7NNpgOGI9xGmWpMptT6ilLHfxXVAJx6g9j9hQte5gAt+NKHmoHw2v45J/QV7LRIj6oQmHfUoZvzIJ+BnwwrnhRZTlLox++2Asd9q65652+7olqTeymNHxuabZd3IeRnAWFjun5j6HHIoCMDhuJis0mwZ6jz/E2Ld5itPeDGa8V0HlEVneU/Vaicfwoo8uTDXIlSVxIbLi9w8VZdWkYAwACAO1aZm4LcQItoYQhA4LhGEJP0Hc0lrhWz/OJTi35SvNY3KJ7fD6fpTGuIBt4E2sCS6btKnsR3nUvtNp8V5KWUnGc8AZPlit1Zuo+oLBJaZtGoJaQ0rd7nFypo85IIORg857VyUYTLsC9NK2Ih/I0heCoeqj6ViRPxmDaI6VuDglIASn6+tBqVjgjMYMytlTz6feXj6Waua1ro+Neg20zIKi3JYb3FLTg/dBUBngg8ZHOMmusFQD7Hs2d+C3m1TEzHfBWh8ul3MdClEjw0IwNivMnJ3fLAqfAa4lyBLConttFcbqFcnJhGsUgeaICs5msTFKjCTSpMxsQCKxRGsGrokxQEEqAHcnApyvFdpXuNslTNpUWGVuAZxkgEiiROMk2HT+vH4mqLvEiuNQXHfw1YaT4waSsgrLhyoBRSVBIxgEHOTmoE6xdNOrE/W931FBtCpVvkuJEViO4hwtR0Y8Jso7pwBnaB3JqaXLxpvQ2mbLp7UV9jQZDjCYkXxVk+OtAGTkDgZIG5QAyodq6fTzPuFuQ3Hnvym1KU4hx0pJIUc4+EAYHbt9ea1VXvQdw6eGZjupS9drSiN7/auBIeY1C1Phgg5afaLaSfIAECt9orRmueq8F6LZI9vMW1rT4q3pAZTuUkhIwc5OAewq5Gp7lIVJjRnbAi+RnClt5C2Q4lpKifiIOcDjvgjjnHegY0tpe0mVKsDL2m3HiFSPwxCEofKc4Km1JUkkZOMAd62HtMleFwZiXsxA+SeP8AErjoPpZq2yztRdP9TxI7MS/WxKWHm3w40JO9SoziSPRxopOcEbx61CEpuerbBuDim1xFraDK0krbUDhScAZGCMc+lXtmae1NKdTNOqI7zSlx0JjyYCPFaCJCXApDjZSAsn+ckjitZrToToPUOo5eoJDNxZmS3PFkpalltp5WMFRASdqjwSRxny5op7QCsS/j5RrtAWUCvw85SyyS37NJceEQSEOI2KSSQMZzXr0leWrW5IakNPmM6dyAhO4pP/5/dVumOhHS2Mke92e5p/7R+5urbP8AaSQB+uK28fol0saCVK0XHkJxkLVLeeB/Qr/xrQe1KvIzN+l2n9xH1lTpV107c2kJekuMLQdzTpQpC2leRSrHFbO3aqskptdu1YqDdG2T4ocUspblcYzlPLb+PP8AKrA3g8EWytnSrpjHUv3fRdhWSrIS5ESooGO3xc48+fWt3H0Xo+Okpj6VsTORjLdvaSR9DtyKzv2jWRjaZbT2W6chpSnXseMwhm46EhvTbA+0lxD7LRcSwrkKaWASW1jAylR4J4JGDXG2R1qXPL054KW3+Von/Z/ua+i5stp90EUW6MhkADCGkp7DHOBz+tcLrTo3ovUaVLkWptLpHDrYCVj9f/sVFXaKgbSPnC7sgHJQ4JlMZs92a8mDAJA7OOJBO39RW2iMR4MYIb2NjOVZXgZ9eeeak/VXs7Xi0F+TpOYmYjGVMPIJWB9tw/QLHzqFNXMags80xLnEfghQKRkApcx3woZBHyzx5gVursS7hDONf2fbX8OOJL/svX2PI6xR7cILj6lxZGyQh9SEs7UEklA4WCPh+LsTmrfJqrXsK2h5UnUd8ctbPgpQ3FZnqzv353LaT5bcBJUe+do+VWoCa5Gv2i4geE9L2ZV3enAEwkU6gUKRTqRXOJnTAmQPpSogKVJDM8571g0jWM1oiTB7UxLZakx3I7ydzTqFNrGcZSRg/wADT9Ce/PaiEqb7UdoucnW1jh3FhSm2bY+GJCOUy8LHknlCuQCDwTjBIVx3/s2aim3np97i9LQ9JtD5iEOfFlvG5B3DvwcZ57VwXtE6g1YvWVuZ1VpKNZ4tvW+Lfcmn3HWJKVlJSCvACSdgyOCCTx51HWhup0vROpboqNDjzoE55KnUBzwSkpGApCgMdj5pIOAeDXXFD26cKOonGa5aryTLkCUpqY6t+KsZQjKm/jAAKufXzr1MSo74yy8hf0PIqJdFdbdJXt9Da7oiDJUNvgXHDKic/uuf8Gr9Sk/KpK94tszYXkBC1jKVK+EqHqlQ7j5g1zXqZDhhib0sVxkGeq5OeCy05sdVteQdrSNyjzngfpWxTObjJaXMubEVLhwhL60gr+m4itFJZeYehlmarwVSUhSXU7wBtUeCMHy881SLqFqK4a81rcr1MU++2p1YiMJ5DDCThIGeEgDGT5kmrtNpe/J5wBKtRqe4AOMmfQp0pQPFCTjGSpB5x/trT3a5WCzMoky7zEsyXV7UqdcCEOKxnBQeCcc8YPzqt3st9UbpBvrOg73KXLhSyW7cuU4QuO8BnwSognaoA4z2PHnU19RrZeZMe3y4FvfLkR5e5TJS6pCFp2laQOSU4Bxj+GaSzTmqzYxlleoFte9BOkiar0zLWll6+2NbhGULbntFK8d8HdlJ+R/jW0jT4TitsW5wpOeyBKQpX6EH++oG1jGiQbKl968zLvMisoKGnoYSXHWlBaVrQo5BOCCfPOPlWtXbrbPsy4oXEedLhSQLIkKWN/BQ4k7uxHJHkab+nUjOYh1DA/tlmj3xg59POtfcLvaYCSZ10gRQO/jSUIx9zUTRbHP1Dp26aTZk3yPa59vU5HecS6x+HyApOGucbm1EhW1JIG1fYECq4P8ARfqkuUtpzSU1whRT4pcSpKiM8hRV2PrRVp0ckM4Em3UuoBVMy3F96udMbYCJusrYpaeyYyy8sH5bAa4fqDfdM63tSJP4WJlkdjeM/cDHwZI5wkgkKbIHIcIKgrAGBnMPaf8AZ16iXBxPv6LbaGfNT74UoD+qn/GrB2DpxpnT9nt8SbJkz1xYrbLjaDht4pGCSPQ+YzirGSikja2TK1sutB3LgSRdH2Ozae03BtGn4jcW2MNDwEI8wedxP7ylZySe5NbcgVz2gpQkWqShoKEWPLUzFBXv2thKMJCvMJJUn5Yx5V0VYmzk5m9cbRiYA54p1IoE0dUHrLYaQMUqyn8tKo4i4nlWkigIr0uDNMKGDVwOZEwBxQqFGKwRUwnknRI8yK5Flx2pEd0bXGnUBaFj0KTwahvqB7OeiL+hyRYmv2dnKGQI6d0dR+bZPw/2SPpU3KHnQECrK7nqOUOJVZSlow4zKB9ROi+udGBx+ZbDNt6f+mRMuNY/pY5T/aArndJ631dpEhuzXiTHj5yqI5h2Or6tryn9QAfnX0cx3+x+dRt1C6KaF1gHH3LcLXPXk+9QUhGT6qb/ACq+wPzrpV9pBxtuWcyzs50+KkyALb1+99scq33uzuRZS47gZkW93LRcLakp3NrOUjJHKVcelRroCAzOSYrrLo3tqQXARsUCjaW1ZIAOVAgnjI+dd51E9nfWGnA7KtSBe4CcnxIiSXEj+k1+YfpuFcJpIvRlm2uMtCYmQlxkvLASB+VwEHgqKe2exHqRW1Fp2E0nrMbWWbwtojV9cdtGoveo0nfcIcnxCQ2UhCkKC2gM8nAGM4HyyOTe2xS411scC8QHHWWZ0ZuSjw1/CAtIVjByPPFUa1xKlmS0zNbbacCEveDgb2MoCfDUR5ZyQDyAfpUu9GOvFg0/oq26Z1JGuCHICFMtymWw4hTe4lIIzuBAOOx7Cs2soe2tWUciX6W5K7GUniT/ADtdadtF0Xa7vq21R5rSUqUxLfQ2tIUMpPJHceleqBrzTU95TNv1JaJbqU71IjSUuqCe2SEknHIqINYT+hXU8R5N41LDjzGG9jcjx1RXgjOdh3pwoZyQCDjJx3pvRFq6E6Fujt0tuuoi33GCyvxrqHElJIP5UIHOUisAoXbyDn2m7vm3cEY95It76z9PrVMdhT9YwUSmnC04yhC1rSsHBSQlJ5zXLy/aG0O6XE2lrUN7cQCdsO3qwecd1EevpXD6nv3QSLfJF1bvU2S++4XltWmAkjeeSfEWgKyTz+audndXem8Jst2fp/dLqR2VeLorYfq2kqFX16RW/wBpP0lT6ojqwE7e49ctTzl+BYNCNRFrOELu07K//BbG81t9Gxdf3O+fjvUO8Li2NpCvCtzUf3Np5R4Sfi/lFY74KSScYBqE7l191mGVR9Ow7FpaOrgC2wUhf+uvPP6VK3s66v6mX28RPxbQ0e5W5SgHb/IZMd5ofzw4vIdP9FIGfUU9unNSEhQPnz9Yldy2vtyT8pYLR8RUHS1siKZ8BbcdO5vGNhPxEY8uTW3BzQDtRVyjzOsBgYhJNOA00mnE1UY4jiTgUqClSw2xOd6bNGo5NAatWLMY5pEelZrB7U0IzJdaYZW884httCSpa1qCUpA5JJPAHzrgJHWbpWzMMRzXNo8QHBKVLUgH+uElP8a1HtYW7UFz6PTY1gaffKZLTk1lgErcjJyVAAckBWwkegNVv6Wz+hj+mEWfXllu0W7lSw5d2XnFo5J24CD8GBgYKFDjNbaNMtlZc5PoJiv1LJYEGPnLg3jXWjbRZ4d4uWprZHt05RTFll7c08QMkJUnIzjyrZaevtm1Ham7rYbnGuUFxSkofYVuSVJOFD6g1HOjOmXT6b0Vd0lZpyLvZrkVPquba0rWuRn4XhjhKkYSNvHAIPc1Amg9a6i6B6m1NpO9QlTG1NqWw0D/ACZkhP8AIvpz/wA2tON3ngDzFQmmW0MKz8Q8PSS+oaoqXHBlp771G0LYbwuz3jVdrhXFvbujOOHxElQBSMAHkgjjvyK43q9bOjOoL61YtXToVu1I/wCH4DrG5mWfEOEchJSrJ8l5/So69lvp5N1FfHuq2sN8pbkhb1vDwz475J3SCP5qTkJ+Yz+6K0/tD/8AKmsXP71r/wDdq1NOou2KxyByR5yqy8tVvdRgn6T26s9le9NuLXprVEKW3nhmeyWVj+0jck/YVFmrOk+odL3Zq03i66bjTnkJW0w5dEJWtKlFKSAR5kECvoE4keIv+sf76p77Yr6IvWuyyXCrYzbYzitvfCX3Cf7qu0erutfYTKdXpKak3gTkj7PvVvxNn7LpJzj/AE+Pj/11r9I9JNQ6nvTtltl50wq4shanY34oFOICDtVkISexODVjx7UPTXxt/u+oMb93+hI9f+8qLPZLltzvaAu85nf4UmFOebChg7VPIUM/PBq4ajU7GZxjHpKTRpt6qpzn1nMt9JtNwbm/b9T9X9J2yTGdLUhhlDrzja0nCknISMg13Wk+mns9e/Ro0vqSq+ynnEtNsJkiOlxaiAEgJTu5Jx+ao+vbukGvaK1IvXbct2wi6zvHTGKvEKsq2Y2kH82POpT6bRPZyv2uLVbtM2+/fjHjePEL7j6UBbQLmSSsj93se9Rc7hckt0zwBiTStZbAA645JzJAtz3QHQF1ftrLmlLVc4a/DeD6S5IbWPIrWFEH6Guj/wAsXS499eWQ8ebyuP4VzHVjo9oK4W7VGr5Vslqu7kSTNU6JzgT4qWiQdgOMZSOO1Qv7KnTnSevo+oF6nhSJSoSowY8KUtrbvCyrO08/lFY1qpsrNjMeOs2NbbXYK1Uc9Jb+xXa2320x7tZ5rM6BJSVMyGTlCwCQSD9QR+le8d61OkrBbNL6dh2CzNLZt8NBQyhbhWpIKio5UeTyTW2HesBxnibxnHMQ70aTQiiTVREYQwaVYpVGI0DPrWCaDNYzVmIkcFI0INZJ4qYThOt+p9SaS0Q9ddK6fevFwDiU/A2XERkdy6tCTuUOMYHmcnAFVk6g9WOnus9MzGbt0wTF1S60UtTIzqG/De8llQAWoA/uqBz2z51OHtR9RtRdPrJZXNNKitSbhJdQ488yHdiUIBwkHjJKu/yqJunHUzqbraZd31al0vaG7RBM6TMmWRCwlsKCScoSVcZzXU0tRWrvCvzyROZqbN1vdg/LAM7/ANjHTt+smhrrMu8aREjXKYh2Ew+kpUUpQQpzaeQFEgD1259K4v27GEfjWl30MjxVQpKVrSn4iAtJAJ9Bk4+po9UdSusNmk6edY1fpi8WrUL3gwLnCt6S0pQWEKCkqSFJKSoZH1r16/6ja90obnEl9VtETbvblFC7Y1ZleMpeRlIKkbc4Oe9MiWC/veOfDn28orFDQauePH6+csXpRptnStnZZbS22iBHSlCRgJHhJ4A8qqb7Uk78K9omFdTHW8iFHt8goTwVhCirGfLOMVutQ9RuuVn6c2PXZu9mlWm6p5LNrRuiqJISHMjsrBwRxkY8xXsl6+6nwuo8vRd56g6Rt0llphTcqRZstvrdCCltICSrd8Y78cGkopepy/B6+J+fhGvsW1AnI6fjxnvc9rC3fGv9g7l5n/T0f/CuL9qt0XPq/piUY5Dcq0wXC2obgAt5R2n14OK2vVHqj1J0LcfwxWutJ3i4NvKZlxolmCVxSAD8e9IHOfLNeLpv1b6wa71S3Y4d8sUTDDkh6VJtbfhR2kDJUrAzjsPqRV1dJr/uooA9z9pTZbv/ALTsSePAfeWbGgdC+84/YzTuPEx/xYz6/wBWqy+yuyln2ir6220GmkR7glCUpwlID6QAB6YrX6v649YtL6ouWnrlc7WJVvkKZcKbY3tVjsoZ8iCCPka3uhOpnVvUNkmakn6t0tpuwRHhHcuM+2I2uPEZ8NtKQVLVjk+lVrp7q623EEN6/iWNdVZYu0EFT5Tg7vfbZpj2jNR3q9aeRfoLV1nJXCcSkpcKipKT8SSOCc9qkzRXW7QrmrbVGtXSONa5kmU3GblshhKmfEUEFWUtg4wrnB5FcvrXrT1Q07e0W+PqzSl/Q8yh5mTbIDTiFhf5QQRlK/6J55HrW96qa961dPG7U7c75p2WmelQKo1qb/zd5ASVsryPzgKB4+dWvWXChgMkYHJ+0rRxXuKngHngfeWL6kDHT3UqRyRaZY/8ldQL7CaVJh6syCMrh9x/Rdr12nVnVi42zTjiupWiody1JFEi222Xayhx7JwEbgkpznj61G1w6/dWrXcpVulzrWxKivLYeQLY18K0KKVDjvyDVNGmsap6lxz/ANfKW3ahFsW1s8fzzl226PtXGdFdTz9YdMbHqK6IZRNlsqL3gp2oKkuKRkDyztzj512VcxlKsVPhOkrBgGHjEDzRg0350QNJiNmOAjFKgzSqMQzPLv8AnWQqvKHPnRpXTwnrSoGizXmQunAqozCV29uODMk6c0zJjxX3mmZr6XVttlQQVNp25x2ztP2qG+h2pI2j2tYSLgx/nEyxLjwGZMBb7T7+8KShaQMFJxzuwKvaSewOKEk+p+9ba9dsp7orkTFZoi13ehsGUo6j6ugamuPT+7QlOQY1t8L32yM25bbVudS6lTjje1AC0rAzwSRgDzrf9ctUQNWwL6bf1ERLgvPCREs40q426opUClBklAPqck/KrcZV6n70ipXqfvQNaoIIXp/PKB0jEEFuv885TSB1ChWux6GtCokq7WhFketepraqM4EqQt4qBTkAFaQdyVDz4zzWi6r3u23rrv8AtLaVS5FnTIgqD5iOpO1pLYUdpTu42ny5xV5iVep+9LKvU/emXXKrbgvn4+fyito2YYLeXh5fOfPzrPNa1H1U1HfLQiTIt82aXY7pjuJ3J2pGcKAI7HuK6HpVfNMaT0BqX8atdxu11vakW5UCOXY60Qsblr8bYQNysDA5IAq8gJ9T96WT6n7057R3IE28D18vlEXQFXLhufb8yifXW72PWcmx6nscWdGuL0ERrpBeacWtpbR2trLhSA4VIwCRz8IzT2jbhp++dKldPNVzp+nXIl0Nzt9yFvckMqKkbVtupQNw8yCPX5c3lJPqfvSCj6n70v6h8AQL06c/iN/QneWLdfT8yiWkrboKw9XbNJXerlc9PW4CXJlP2lxsSJDYKktttgFWwrCOVAeefWul1XrfSetdA6ntL1gu9iuT0/8AG4Tkp52YJEwna4gYbHhBSOMfl7elXI3K9T96xk+p+9QdduYMRyPX8SRoioKgjB9PzKwaJ6h223M6Bti7QXo8Kxqizbl+CqclWqVk7HG1KR8SR3ITkHOflVfdQW66Ivc1cr3uY4uQ4pUtUdxPvBKiS5hQBG7vz619Icn1P3rIJPmfvT068UsSq9fX8RbdAbVALdPT8zgPZrhy4PRLTMeZHdjve7uLLbiSlQSp1akkg8jIIP61I2aaCvPOTS3Vgdt7FvObkXYoXyjm7mkFU2DRUseFkUqHNKiE06F896fSutW09nFeppeagnEheZsELp1K68Ta/nT6VVUTLMT0A5rIPrTO6jSrIqYQzTKwQcgnmjJ+dNrVnipEUzGT6mluPqaBSqAuY86fEiPpUc9zR5V6mvKHPnRB0etTCejmlTSXRnGaLfRIzHRSpvd6VkKzRiGYVLJ9axmlmjEMzINZoc0qIZhg0SUk1hAyafSBioJxJEbCFUqfHFKl3GNicQwo4r2MqPrSpVLStJ6WiSRXpSTSpVWZcI4FGiSTSpUCBmSSRmgUeKVKnWVmMrJplajSpVYIpg7jWQo0qVEWOpUacSo5pUqIRxJya9Tbacc80qVQYyxwtpx2phQAOBSpVCwMxWR2pUqaQI63xTw7UqVIY4hClSpUscT/2Q==" alt="Sylhet Rent A Car" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0" />
+              <div>
+                <div class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Sylhet Rent A Car</div>
+                <div class="text-xs text-slate-500">fb.com/rentacarsylhet24</div>
+              </div>
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-wider inv-accent-text">INVOICE</div>
+          </div>
+
+          <!-- From / Bill To & Metadata -->
+          <div class="space-y-5 text-xs sm:text-sm">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">FROM</div>
+              <div class="font-bold text-slate-900">Sylhet Rent A Car</div>
+              <div class="text-slate-600">Proprietor: Tahmid Salim • 01621-156548</div>
+              <div class="text-slate-600">Islampur, Mejortila Bazar, Sylhet 3100</div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">BILL TO</div>
+                <div id="pvCustName" class="font-bold text-slate-900">Md. Rakibul Islam</div>
+                <div id="pvCustContact" class="text-slate-600">01711-234567</div>
+                <div id="pvTripDetails" class="text-slate-600 mt-0.5">Sylhet – Jaflong – Ratargul (Round Trip, Full Day)</div>
+              </div>
+              <div class="sm:text-right space-y-1 shrink-0">
+                <div><span class="font-semibold text-slate-800">Invoice Number:</span> <span id="pvInvNumber" class="text-slate-700">24563</span></div>
+                <div><span class="font-semibold text-slate-800">Invoice Date:</span> <span id="pvInvDate" class="text-slate-700">December 26, 2026</span></div>
+                <div><span class="font-semibold text-slate-800">Trip / Due Date:</span> <span id="pvDueDate" class="text-slate-700">December 28, 2026</span></div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <!-- Line Items Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="inv-accent-bg text-white">
+                  <th class="py-2.5 px-3 font-semibold rounded-tl-md">Item</th>
+                  <th class="py-2.5 px-3 font-semibold text-center w-16">Qty</th>
+                  <th class="py-2.5 px-3 font-semibold text-right w-28">Rate</th>
+                  <th class="py-2.5 px-3 font-semibold text-right w-28 rounded-tr-md">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="pvItemsBody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+            </table>
+          </div>
+
+          <!-- Totals -->
+          <div class="flex justify-end">
+            <div class="w-full sm:w-72 space-y-2 text-xs sm:text-sm">
+              <div class="flex justify-between px-3 text-slate-600">
+                <span>Subtotal</span>
+                <span id="pvSubtotal" class="font-medium tabular-nums">৳7,850.00</span>
+              </div>
+              <div id="pvAdvanceRow" class="flex justify-between px-3 text-slate-600">
+                <span>Advance Paid</span>
+                <span id="pvAdvance" class="font-medium tabular-nums">- ৳3,000.00</span>
+              </div>
+              <div class="flex justify-between items-center px-3 py-2.5 rounded-lg inv-accent-soft-bg">
+                <span id="pvTotalLabel" class="font-bold text-slate-900">Balance Due</span>
+                <span id="pvTotal" class="text-base sm:text-lg font-extrabold inv-accent-text tabular-nums">৳4,850.00</span>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <!-- Footer -->
+          <div id="pvFooterNote" class="text-center text-xs text-slate-500 leading-relaxed">
+            Thank you for choosing Sylhet Rent A Car! Extra charges apply for routes outside your booked destination. Booking amount is non-refundable.
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ITEMS = [
+      { desc: "Private Sedan Car Rental (Full Day AC)", qty: 1, rate: 5500 },
+      { desc: "Fuel / CNG & Driver Allowance", qty: 1, rate: 2000 },
+      { desc: "Toll & Parking Charges (Jaflong Road)", qty: 1, rate: 350 }
+    ];
+
+    let items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+    const els = {
+      invNumber: document.getElementById("invNumber"),
+      invDate: document.getElementById("invDate"),
+      dueDate: document.getElementById("dueDate"),
+      currency: document.getElementById("currency"),
+      custName: document.getElementById("custName"),
+      custPhone: document.getElementById("custPhone"),
+      custEmail: document.getElementById("custEmail"),
+      tripDetails: document.getElementById("tripDetails"),
+      advancePaid: document.getElementById("advancePaid"),
+      footerNote: document.getElementById("footerNote"),
+      itemsEditor: document.getElementById("itemsEditor"),
+      pvCustName: document.getElementById("pvCustName"),
+      pvCustContact: document.getElementById("pvCustContact"),
+      pvTripDetails: document.getElementById("pvTripDetails"),
+      pvInvNumber: document.getElementById("pvInvNumber"),
+      pvInvDate: document.getElementById("pvInvDate"),
+      pvDueDate: document.getElementById("pvDueDate"),
+      pvItemsBody: document.getElementById("pvItemsBody"),
+      pvSubtotal: document.getElementById("pvSubtotal"),
+      pvAdvanceRow: document.getElementById("pvAdvanceRow"),
+      pvAdvance: document.getElementById("pvAdvance"),
+      pvTotalLabel: document.getElementById("pvTotalLabel"),
+      pvTotal: document.getElementById("pvTotal"),
+      pvFooterNote: document.getElementById("pvFooterNote")
+    };
+
+    function fmtMoney(n) {
+      const sym = els.currency.value === "USD" ? "$" : "৳";
+      const val = Number.isFinite(n) ? n : 0;
+      return sym + val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderItemsEditor() {
+      els.itemsEditor.innerHTML = "";
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-12 gap-2 items-center bg-[var(--background)] p-2 rounded-lg border border-[var(--border)]";
+        row.innerHTML = `
+          <div class="col-span-12 sm:col-span-6">
+            <input type="text" aria-label="Item description ${idx + 1}" value="${escapeHtml(item.desc)}" data-idx="${idx}" data-field="desc" placeholder="Item description" class="w-full rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs" />
+          </div>
+          <div class="col-span-4 sm:col-span-2">
+            <input type="text" inputmode="decimal" aria-label="Quantity ${idx + 1}" value="${item.qty}" data-idx="${idx}" data-field="qty" placeholder="Qty" class="w-full rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs text-center" />
+          </div>
+          <div class="col-span-6 sm:col-span-3">
+            <input type="text" inputmode="decimal" aria-label="Rate ${idx + 1}" value="${item.rate}" data-idx="${idx}" data-field="rate" placeholder="Rate" class="w-full rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs text-right" />
+          </div>
+          <div class="col-span-2 sm:col-span-1 flex justify-end">
+            <button type="button" data-remove="${idx}" aria-label="Remove item ${idx + 1}" class="px-2 py-1 text-xs font-bold text-red-500 hover:bg-red-500/10 rounded">×</button>
+          </div>
+        `;
+        els.itemsEditor.appendChild(row);
+      });
+    }
+
+    function renderPreview() {
+      els.pvInvNumber.textContent = els.invNumber.value.trim() || "—";
+      els.pvInvDate.textContent = fmtDate(els.invDate.value);
+      els.pvDueDate.textContent = fmtDate(els.dueDate.value);
+      els.pvCustName.textContent = els.custName.value.trim() || "Customer Name";
+
+      const contactParts = [els.custPhone.value.trim(), els.custEmail.value.trim()].filter(Boolean);
+      els.pvCustContact.textContent = contactParts.join(" • ") || "—";
+      els.pvTripDetails.textContent = els.tripDetails.value.trim();
+      els.pvTripDetails.style.display = els.tripDetails.value.trim() ? "block" : "none";
+
+      let subtotal = 0;
+      els.pvItemsBody.innerHTML = "";
+      items.forEach((item) => {
+        const qty = parseFloat(item.qty) || 0;
+        const rate = parseFloat(item.rate) || 0;
+        const amt = qty * rate;
+        subtotal += amt;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-3 px-3 text-slate-800">${escapeHtml(item.desc || "—")}</td>
+          <td class="py-3 px-3 text-center tabular-nums">${qty}</td>
+          <td class="py-3 px-3 text-right tabular-nums">${fmtMoney(rate)}</td>
+          <td class="py-3 px-3 text-right font-semibold text-slate-900 tabular-nums">${fmtMoney(amt)}</td>
+        `;
+        els.pvItemsBody.appendChild(tr);
+      });
+
+      const adv = parseFloat(els.advancePaid.value) || 0;
+      const balance = Math.max(0, subtotal - adv);
+
+      els.pvSubtotal.textContent = fmtMoney(subtotal);
+      if (adv > 0) {
+        els.pvAdvanceRow.style.display = "flex";
+        els.pvAdvance.textContent = "- " + fmtMoney(adv);
+        els.pvTotalLabel.textContent = "Balance Due";
+        els.pvTotal.textContent = fmtMoney(balance);
+      } else {
+        els.pvAdvanceRow.style.display = "none";
+        els.pvTotalLabel.textContent = "Total";
+        els.pvTotal.textContent = fmtMoney(subtotal);
+      }
+      els.pvFooterNote.textContent = els.footerNote.value.trim();
+    }
+
+    document.getElementById("invoiceForm").addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.dataset && t.dataset.field) {
+        const idx = Number(t.dataset.idx);
+        const field = t.dataset.field;
+        items[idx][field] = field === "desc" ? t.value : t.value;
+      }
+      renderPreview();
+    });
+
+    els.itemsEditor.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.remove);
+      if (items.length > 1) {
+        items.splice(idx, 1);
+        renderItemsEditor();
+        renderPreview();
+      }
+    });
+
+    document.getElementById("addItemBtn").addEventListener("click", () => {
+      items.push({ desc: "", qty: 1, rate: 0 });
+      renderItemsEditor();
+      renderPreview();
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      els.invNumber.value = "24563";
+      els.invDate.value = "2026-12-26";
+      els.dueDate.value = "2026-12-28";
+      els.currency.value = "BDT";
+      els.custName.value = "Md. Rakibul Islam";
+      els.custPhone.value = "01711-234567";
+      els.custEmail.value = "";
+      els.tripDetails.value = "Sylhet – Jaflong – Ratargul (Round Trip, Full Day)";
+      els.advancePaid.value = "3000";
+      els.footerNote.value = "Thank you for choosing Sylhet Rent A Car! Extra charges apply for routes outside your booked destination. Booking amount is non-refundable.";
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      renderItemsEditor();
+      renderPreview();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.themeBtn;
+        const root = document.documentElement;
+        if (mode === "navy") {
+          root.style.setProperty("--inv-accent", "#02335b");
+          root.style.setProperty("--inv-accent-soft", "#eef5f8");
+        } else if (mode === "teal") {
+          root.style.setProperty("--inv-accent", "#1f777b");
+          root.style.setProperty("--inv-accent-soft", "#eef7f7");
+        } else {
+          root.style.setProperty("--inv-accent", "#4338ca");
+          root.style.setProperty("--inv-accent-soft", "#eef2ff");
+        }
+        document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+          b.className = b === btn
+            ? "px-2 py-0.5 rounded font-medium bg-[#02335b] text-white"
+            : "px-2 py-0.5 rounded font-medium hover:bg-[var(--accent)]";
+        });
+      });
+    });
+
+    renderItemsEditor();
+    renderPreview();
+  </script>
+</body>
+</html>
