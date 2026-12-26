@@ -62,50 +62,64 @@
           </p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1.5 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs">
-          <span class="text-[var(--muted-foreground)]">Theme:</span>
-          <button type="button" data-theme-btn="navy" class="px-2 py-0.5 rounded font-medium bg-[#02335b] text-white">Logo Navy</button>
-          <button type="button" data-theme-btn="teal" class="px-2 py-0.5 rounded font-medium hover:bg-[var(--accent)]">Logo Teal</button>
-          <button type="button" data-theme-btn="indigo" class="px-2 py-0.5 rounded font-medium hover:bg-[var(--accent)]">Indigo</button>
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex items-center gap-1 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs">
+          <span class="text-[var(--muted-foreground)] hidden sm:inline">Theme:</span>
+          <button type="button" data-theme-btn="navy" class="px-2.5 py-1.5 rounded font-medium bg-[#02335b] text-white">Navy</button>
+          <button type="button" data-theme-btn="teal" class="px-2.5 py-1.5 rounded font-medium hover:bg-[var(--accent)]">Teal</button>
+          <button type="button" data-theme-btn="indigo" class="px-2.5 py-1.5 rounded font-medium hover:bg-[var(--accent)]">Indigo</button>
         </div>
-        <button type="button" id="resetDemoBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">
-          Reset Demo
-        </button>
-        <button type="button" id="printBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
-          Print / Save PDF
-        </button>
+        <div class="hidden lg:flex items-center gap-2">
+          <button type="button" id="clearDemoBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition min-h-[40px]">
+            Clear Demo
+          </button>
+          <button type="button" id="printBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#02335b] text-white hover:opacity-90 transition min-h-[40px]">
+            Print / Save PDF
+          </button>
+        </div>
       </div>
     </header>
 
+    <!-- Mobile Tab Switcher -->
+    <div class="no-print lg:hidden sticky top-0 z-20 bg-[var(--background)]/95 backdrop-blur py-2 -mx-3 px-3 border-b border-[var(--border)]">
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <button type="button" id="tabEditBtn" class="py-2.5 text-sm font-semibold rounded-lg bg-[#02335b] text-white transition">
+          1. Edit Details
+        </button>
+        <button type="button" id="tabPreviewBtn" class="py-2.5 text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+          2. Preview Invoice
+        </button>
+      </div>
+    </div>
+
     <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-24 lg:pb-6">
       <!-- Editor Form -->
-      <section class="no-print lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <section id="editorPane" class="no-print lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <form id="invoiceForm" class="space-y-4" novalidate>
           <fieldset class="space-y-3">
             <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Invoice Metadata</legend>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="invNumber" class="block text-xs font-medium mb-1">Invoice Number</label>
-                <input id="invNumber" name="invNumber" type="text" value="24563" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+                <label for="invNumber" class="block text-xs font-medium mb-1">Invoice No.</label>
+                <input id="invNumber" name="invNumber" type="text" value="24563" placeholder="e.g. 24564" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
               </div>
               <div>
-                <label for="invDate" class="block text-xs font-medium mb-1">Invoice Date</label>
-                <input id="invDate" name="invDate" type="date" value="2026-12-26" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+                <label for="currency" class="block text-xs font-medium mb-1">Currency</label>
+                <select id="currency" name="currency" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm">
+                  <option value="BDT" selected>BDT (৳)</option>
+                  <option value="USD">USD ($)</option>
+                </select>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="dueDate" class="block text-xs font-medium mb-1">Trip / Due Date</label>
-                <input id="dueDate" name="dueDate" type="date" value="2026-12-28" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+                <label for="invDate" class="block text-xs font-medium mb-1">Invoice Date</label>
+                <input id="invDate" name="invDate" type="date" value="2026-12-26" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
               </div>
               <div>
-                <label for="currency" class="block text-xs font-medium mb-1">Currency</label>
-                <select id="currency" name="currency" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm">
-                  <option value="BDT" selected>BDT (৳)</option>
-                  <option value="USD">USD ($)</option>
-                </select>
+                <label for="dueDate" class="block text-xs font-medium mb-1">Trip / Due Date</label>
+                <input id="dueDate" name="dueDate" type="date" value="2026-12-28" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
               </div>
             </div>
           </fieldset>
@@ -114,51 +128,51 @@
             <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Bill To (Customer)</legend>
             <div>
               <label for="custName" class="block text-xs font-medium mb-1">Customer Name</label>
-              <input id="custName" name="custName" type="text" autocomplete="name" value="Md. Rakibul Islam" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              <input id="custName" name="custName" type="text" autocomplete="name" value="Md. Rakibul Islam" placeholder="Enter customer name" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="custPhone" class="block text-xs font-medium mb-1">Phone Number</label>
-                <input id="custPhone" name="custPhone" type="tel" autocomplete="tel" value="01711-234567" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+                <input id="custPhone" name="custPhone" type="tel" autocomplete="tel" value="01711-234567" placeholder="01XXX-XXXXXX" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
               </div>
               <div>
                 <label for="custEmail" class="block text-xs font-medium mb-1">Email (optional)</label>
-                <input id="custEmail" name="custEmail" type="email" autocomplete="email" placeholder="customer@email.com" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+                <input id="custEmail" name="custEmail" type="email" autocomplete="email" placeholder="customer@email.com" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
               </div>
             </div>
             <div>
               <label for="tripDetails" class="block text-xs font-medium mb-1">Trip Route / Details</label>
-              <input id="tripDetails" name="tripDetails" type="text" value="Sylhet – Jaflong – Ratargul (Round Trip, Full Day)" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              <input id="tripDetails" name="tripDetails" type="text" value="Sylhet – Jaflong – Ratargul (Round Trip, Full Day)" placeholder="e.g. Sylhet – Sreemangal (Round Trip)" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
             </div>
           </fieldset>
 
           <fieldset class="space-y-2.5 pt-2 border-t border-[var(--border)]">
             <div class="flex items-center justify-between">
               <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Line Items</legend>
-              <button type="button" id="addItemBtn" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+              <button type="button" id="addItemBtn" class="px-3 py-2 text-xs font-semibold rounded-lg bg-[#02335b] text-white hover:opacity-90 min-h-[38px]">
                 + Add Item
               </button>
             </div>
-            <div id="itemsEditor" class="space-y-2"></div>
+            <div id="itemsEditor" class="space-y-2.5"></div>
           </fieldset>
 
           <fieldset class="space-y-3 pt-2 border-t border-[var(--border)]">
             <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Payment &amp; Note</legend>
             <div>
               <label for="advancePaid" class="block text-xs font-medium mb-1">Advance Paid</label>
-              <input id="advancePaid" name="advancePaid" type="text" inputmode="decimal" value="3000" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              <input id="advancePaid" name="advancePaid" type="text" inputmode="decimal" value="3000" placeholder="0" class="w-full min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm" />
             </div>
             <div>
               <label for="footerNote" class="block text-xs font-medium mb-1">Footer Note</label>
-              <textarea id="footerNote" name="footerNote" rows="2" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm">Thank you for choosing Sylhet Rent A Car! Extra charges apply for routes outside your booked destination. Booking amount is non-refundable.</textarea>
+              <textarea id="footerNote" name="footerNote" rows="2" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-base sm:text-sm">Thank you for choosing Sylhet Rent A Car! Extra charges apply for routes outside your booked destination. Booking amount is non-refundable.</textarea>
             </div>
           </fieldset>
         </form>
       </section>
 
       <!-- Live Invoice Preview (matches Invoice_24563.pdf style) -->
-      <section class="lg:col-span-7 print-only-wrap">
-        <div class="invoice-paper rounded-xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-6">
+      <section id="previewPane" class="hidden lg:block lg:col-span-7 print-only-wrap">
+        <div class="invoice-paper rounded-xl border border-slate-200 shadow-sm p-4 sm:p-10 space-y-5 sm:space-y-6">
           <!-- Top Header -->
           <div class="flex items-start justify-between gap-4">
             <div class="flex items-center gap-3">
@@ -241,6 +255,16 @@
     </div>
   </div>
 
+  <!-- Sticky Mobile Action Bar -->
+  <div class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-3 py-2.5 flex items-center gap-2">
+    <button type="button" id="clearDemoMobileBtn" class="px-3.5 py-2.5 text-sm font-medium rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition min-h-[44px]">
+      Clear Demo
+    </button>
+    <button type="button" id="printMobileBtn" class="flex-1 py-2.5 px-4 text-sm font-semibold rounded-xl bg-[#02335b] text-white hover:opacity-90 transition min-h-[44px]">
+      Print / Save PDF
+    </button>
+  </div>
+
   <script>
     const DEFAULT_ITEMS = [
       { desc: "Private Sedan Car Rental (Full Day AC)", qty: 1, rate: 5500 },
@@ -302,19 +326,22 @@
       els.itemsEditor.innerHTML = "";
       items.forEach((item, idx) => {
         const row = document.createElement("div");
-        row.className = "grid grid-cols-12 gap-2 items-center bg-[var(--background)] p-2 rounded-lg border border-[var(--border)]";
+        row.className = "grid grid-cols-12 gap-2 items-end bg-[var(--background)] p-2.5 rounded-lg border border-[var(--border)]";
         row.innerHTML = `
           <div class="col-span-12 sm:col-span-6">
-            <input type="text" aria-label="Item description ${idx + 1}" value="${escapeHtml(item.desc)}" data-idx="${idx}" data-field="desc" placeholder="Item description" class="w-full rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs" />
+            <span class="block sm:hidden text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Item ${idx + 1} Description</span>
+            <input type="text" aria-label="Item description ${idx + 1}" value="${escapeHtml(item.desc)}" data-idx="${idx}" data-field="desc" placeholder="Item description" class="w-full min-h-[42px] rounded border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs" />
           </div>
           <div class="col-span-4 sm:col-span-2">
-            <input type="text" inputmode="decimal" aria-label="Quantity ${idx + 1}" value="${item.qty}" data-idx="${idx}" data-field="qty" placeholder="Qty" class="w-full rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs text-center" />
+            <span class="block sm:hidden text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Qty</span>
+            <input type="text" inputmode="decimal" aria-label="Quantity ${idx + 1}" value="${item.qty}" data-idx="${idx}" data-field="qty" placeholder="Qty" class="w-full min-h-[42px] rounded border border-[var(--border)] bg-[var(--card)] px-2 py-2 text-base sm:text-xs text-center" />
           </div>
           <div class="col-span-6 sm:col-span-3">
-            <input type="text" inputmode="decimal" aria-label="Rate ${idx + 1}" value="${item.rate}" data-idx="${idx}" data-field="rate" placeholder="Rate" class="w-full rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs text-right" />
+            <span class="block sm:hidden text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Rate</span>
+            <input type="text" inputmode="decimal" aria-label="Rate ${idx + 1}" value="${item.rate}" data-idx="${idx}" data-field="rate" placeholder="Rate" class="w-full min-h-[42px] rounded border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-right" />
           </div>
           <div class="col-span-2 sm:col-span-1 flex justify-end">
-            <button type="button" data-remove="${idx}" aria-label="Remove item ${idx + 1}" class="px-2 py-1 text-xs font-bold text-red-500 hover:bg-red-500/10 rounded">×</button>
+            <button type="button" data-remove="${idx}" aria-label="Remove item ${idx + 1}" class="w-full sm:w-auto min-h-[42px] px-2.5 py-2 text-base sm:text-xs font-bold text-red-500 hover:bg-red-500/10 rounded">×</button>
           </div>
         `;
         els.itemsEditor.appendChild(row);
@@ -371,7 +398,7 @@
       if (t.dataset && t.dataset.field) {
         const idx = Number(t.dataset.idx);
         const field = t.dataset.field;
-        items[idx][field] = field === "desc" ? t.value : t.value;
+        items[idx][field] = t.value;
       }
       renderPreview();
     });
@@ -388,30 +415,59 @@
     });
 
     document.getElementById("addItemBtn").addEventListener("click", () => {
-      items.push({ desc: "", qty: 1, rate: 0 });
+      items.push({ desc: "", qty: 1, rate: "" });
       renderItemsEditor();
       renderPreview();
     });
 
-    document.getElementById("resetDemoBtn").addEventListener("click", () => {
-      els.invNumber.value = "24563";
-      els.invDate.value = "2026-12-26";
-      els.dueDate.value = "2026-12-28";
-      els.currency.value = "BDT";
-      els.custName.value = "Md. Rakibul Islam";
-      els.custPhone.value = "01711-234567";
+    function clearDemo() {
+      const today = new Date().toISOString().slice(0, 10);
+      els.invNumber.value = "";
+      els.invDate.value = today;
+      els.dueDate.value = "";
+      els.custName.value = "";
+      els.custPhone.value = "";
       els.custEmail.value = "";
-      els.tripDetails.value = "Sylhet – Jaflong – Ratargul (Round Trip, Full Day)";
-      els.advancePaid.value = "3000";
-      els.footerNote.value = "Thank you for choosing Sylhet Rent A Car! Extra charges apply for routes outside your booked destination. Booking amount is non-refundable.";
-      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      els.tripDetails.value = "";
+      els.advancePaid.value = "";
+      items = [{ desc: "", qty: 1, rate: "" }];
       renderItemsEditor();
       renderPreview();
-    });
+      switchMobileTab("edit");
+      els.custName.focus();
+    }
 
-    document.getElementById("printBtn").addEventListener("click", () => {
+    document.getElementById("clearDemoBtn").addEventListener("click", clearDemo);
+    document.getElementById("clearDemoMobileBtn").addEventListener("click", clearDemo);
+
+    function handlePrint() {
       window.print();
-    });
+    }
+    document.getElementById("printBtn").addEventListener("click", handlePrint);
+    document.getElementById("printMobileBtn").addEventListener("click", handlePrint);
+
+    const editorPane = document.getElementById("editorPane");
+    const previewPane = document.getElementById("previewPane");
+    const tabEditBtn = document.getElementById("tabEditBtn");
+    const tabPreviewBtn = document.getElementById("tabPreviewBtn");
+
+    function switchMobileTab(tab) {
+      if (tab === "preview") {
+        editorPane.classList.add("hidden", "lg:block");
+        previewPane.classList.remove("hidden");
+        tabPreviewBtn.className = "py-2.5 text-sm font-semibold rounded-lg bg-[#02335b] text-white transition";
+        tabEditBtn.className = "py-2.5 text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition";
+      } else {
+        editorPane.classList.remove("hidden");
+        previewPane.classList.add("hidden", "lg:block");
+        tabEditBtn.className = "py-2.5 text-sm font-semibold rounded-lg bg-[#02335b] text-white transition";
+        tabPreviewBtn.className = "py-2.5 text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    tabEditBtn.addEventListener("click", () => switchMobileTab("edit"));
+    tabPreviewBtn.addEventListener("click", () => switchMobileTab("preview"));
 
     document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -429,8 +485,8 @@
         }
         document.querySelectorAll("[data-theme-btn]").forEach((b) => {
           b.className = b === btn
-            ? "px-2 py-0.5 rounded font-medium bg-[#02335b] text-white"
-            : "px-2 py-0.5 rounded font-medium hover:bg-[var(--accent)]";
+            ? "px-2.5 py-1.5 rounded font-medium bg-[#02335b] text-white"
+            : "px-2.5 py-1.5 rounded font-medium hover:bg-[var(--accent)]";
         });
       });
     });
