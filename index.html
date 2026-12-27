@@ -305,8 +305,11 @@
     <section id="historyPane" class="no-print hidden lg:block bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 mb-24 lg:mb-0">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm sm:text-base font-bold">Generated Invoice History (<span id="historyCountDesktop">0</span>)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Saved automatically in this browser when you Save or Print. Tap Edit to update any invoice.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold">Generated Invoice History (<span id="historyCountDesktop">0</span>)</h2>
+            <span id="storageModeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Browser Storage</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Saved automatically when you Save or Print. Tap Edit to update any invoice.</p>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <search class="flex-1 sm:w-64">
@@ -568,6 +571,75 @@
       };
     }
 
+    const storageModeBadge = document.getElementById("storageModeBadge");
+    let serverAvailable = false;
+
+    function setStorageBadge(isServer) {
+      serverAvailable = isServer;
+      if (!storageModeBadge) return;
+      if (isServer) {
+        storageModeBadge.textContent = "Hostinger Storage";
+        storageModeBadge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        storageModeBadge.textContent = "Browser Storage";
+        storageModeBadge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200";
+      }
+    }
+
+    async function initServerSync() {
+      if (!/^https?:$/i.test(window.location.protocol)) return;
+      try {
+        const res = await fetch("api.php?action=list", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.invoices)) {
+          setStorageBadge(true);
+          saveHistoryList(data.invoices);
+          renderHistory();
+        }
+      } catch {}
+    }
+
+    async function syncSaveToServer(record) {
+      if (!serverAvailable) return;
+      try {
+        const res = await fetch("api.php?action=save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.invoices)) {
+            saveHistoryList(data.invoices);
+            renderHistory();
+          }
+        }
+      } catch {}
+    }
+
+    async function syncDeleteFromServer(id) {
+      if (!serverAvailable) return;
+      try {
+        await fetch("api.php?action=delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+      } catch {}
+    }
+
+    async function syncClearServer() {
+      if (!serverAvailable) return;
+      try {
+        await fetch("api.php?action=clear", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        });
+      } catch {}
+    }
+
     function saveCurrentToHistory(silent = false) {
       const list = loadHistory();
       const payload = getCurrentPayload();
@@ -578,6 +650,7 @@
           saveHistoryList(list);
           renderHistory();
           updateEditingBanner();
+          syncSaveToServer(list[idx]);
           if (!silent) showToast(`Updated Invoice #${payload.invNumber}`);
           return;
         }
@@ -592,6 +665,7 @@
       saveHistoryList(list);
       renderHistory();
       updateEditingBanner();
+      syncSaveToServer(newRecord);
       if (!silent) showToast(`Saved Invoice #${payload.invNumber} to History`);
     }
 
@@ -718,6 +792,7 @@
         }
         saveHistoryList(next);
         renderHistory();
+        syncDeleteFromServer(id);
         showToast("Deleted invoice from history");
       }
     });
@@ -730,6 +805,7 @@
         updateEditingBanner();
         saveHistoryList([]);
         renderHistory();
+        syncClearServer();
         showToast("Cleared invoice history");
       }
     });
@@ -822,6 +898,7 @@
     renderItemsEditor();
     renderPreview();
     renderHistory();
+    initServerSync();
   </script>
 </body>
 </html>
