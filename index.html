@@ -107,6 +107,9 @@
           <button type="button" id="clearDemoBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition min-h-[40px]">
             Clear Demo
           </button>
+          <button type="button" id="saveHistoryBtn" class="px-3 py-2 text-xs font-semibold rounded-lg border border-[#02335b] text-[#02335b] bg-white hover:bg-slate-50 transition min-h-[40px]">
+            Save Invoice
+          </button>
           <button type="button" id="printBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#02335b] text-white hover:opacity-90 transition min-h-[40px]">
             Print / Save PDF
           </button>
@@ -116,20 +119,30 @@
 
     <!-- Mobile Tab Switcher -->
     <div class="no-print lg:hidden sticky top-0 z-20 bg-[var(--background)]/95 backdrop-blur py-2 -mx-3 px-3 border-b border-[var(--border)]">
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-        <button type="button" id="tabEditBtn" class="py-2.5 text-sm font-semibold rounded-lg bg-[#02335b] text-white transition">
-          1. Edit Details
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <button type="button" id="tabEditBtn" class="py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#02335b] text-white transition">
+          1. Edit
         </button>
-        <button type="button" id="tabPreviewBtn" class="py-2.5 text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition">
-          2. Preview Invoice
+        <button type="button" id="tabPreviewBtn" class="py-2 text-xs sm:text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+          2. Preview
+        </button>
+        <button type="button" id="tabHistoryBtn" class="py-2 text-xs sm:text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+          3. History (<span id="historyCountMobile">0</span>)
         </button>
       </div>
     </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBanner" role="status" aria-live="polite" class="no-print hidden fixed top-16 right-4 z-40 px-4 py-2.5 rounded-xl bg-[#02335b] text-white text-xs font-semibold shadow-lg"></div>
 
     <!-- Main Grid -->
     <div class="print-grid-wrap grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-24 lg:pb-6">
       <!-- Editor Form -->
       <section id="editorPane" class="no-print lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div id="editingBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+          <span id="editingBannerText" class="font-semibold">Editing saved invoice</span>
+          <button type="button" id="cancelEditBtn" class="px-2 py-1 rounded bg-white border border-amber-300 font-semibold hover:bg-amber-100">New Invoice</button>
+        </div>
         <form id="invoiceForm" class="space-y-4" novalidate>
           <fieldset class="space-y-3">
             <legend class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Invoice Metadata</legend>
@@ -287,12 +300,34 @@
         </div>
       </section>
     </div>
+
+    <!-- Generated Invoice History -->
+    <section id="historyPane" class="no-print hidden lg:block bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 mb-24 lg:mb-0">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">Generated Invoice History (<span id="historyCountDesktop">0</span>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Saved automatically in this browser when you Save or Print. Tap Edit to update any invoice.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <search class="flex-1 sm:w-64">
+            <input id="historySearch" type="search" placeholder="Search name, phone, or #..." aria-label="Search invoice history" class="w-full min-h-[40px] rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-base sm:text-xs" />
+          </search>
+          <button type="button" id="clearAllHistoryBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] text-red-600 hover:bg-red-500/10 transition min-h-[40px]">
+            Clear All
+          </button>
+        </div>
+      </div>
+      <div id="historyList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
   </div>
 
   <!-- Sticky Mobile Action Bar -->
   <div class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-3 py-2.5 flex items-center gap-2">
-    <button type="button" id="clearDemoMobileBtn" class="px-3.5 py-2.5 text-sm font-medium rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition min-h-[44px]">
+    <button type="button" id="clearDemoMobileBtn" class="px-3 py-2.5 text-xs font-medium rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition min-h-[44px]">
       Clear Demo
+    </button>
+    <button type="button" id="saveHistoryMobileBtn" class="px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-[#02335b] text-[#02335b] bg-white hover:bg-slate-50 transition min-h-[44px]">
+      Save
     </button>
     <button type="button" id="printMobileBtn" class="flex-1 py-2.5 px-4 text-sm font-semibold rounded-xl bg-[#02335b] text-white hover:opacity-90 transition min-h-[44px]">
       Print / Save PDF
@@ -454,8 +489,255 @@
       renderPreview();
     });
 
+    const STORAGE_KEY = "srac_invoice_history_v1";
+    let editingHistoryId = null;
+
+    const editorPane = document.getElementById("editorPane");
+    const previewPane = document.getElementById("previewPane");
+    const historyPane = document.getElementById("historyPane");
+    const tabEditBtn = document.getElementById("tabEditBtn");
+    const tabPreviewBtn = document.getElementById("tabPreviewBtn");
+    const tabHistoryBtn = document.getElementById("tabHistoryBtn");
+    const editingBanner = document.getElementById("editingBanner");
+    const editingBannerText = document.getElementById("editingBannerText");
+    const historyListEl = document.getElementById("historyList");
+    const historySearchEl = document.getElementById("historySearch");
+    const historyCountMobileEl = document.getElementById("historyCountMobile");
+    const historyCountDesktopEl = document.getElementById("historyCountDesktop");
+    const toastBanner = document.getElementById("toastBanner");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBanner.classList.add("hidden"), 2400);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryList(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function updateEditingBanner() {
+      if (editingHistoryId) {
+        const num = els.invNumber.value.trim() || "—";
+        editingBannerText.textContent = `Editing Invoice #${num}`;
+        editingBanner.classList.remove("hidden");
+      } else {
+        editingBanner.classList.add("hidden");
+      }
+    }
+
+    function getCurrentPayload() {
+      let subtotal = 0;
+      const cleanItems = items.map((it) => {
+        const qty = parseFloat(it.qty) || 0;
+        const rate = parseFloat(it.rate) || 0;
+        subtotal += qty * rate;
+        return { desc: it.desc || "", qty: it.qty, rate: it.rate };
+      });
+      const advance = parseFloat(els.advancePaid.value) || 0;
+      const balance = Math.max(0, subtotal - advance);
+      return {
+        invNumber: els.invNumber.value.trim() || "—",
+        invDate: els.invDate.value,
+        dueDate: els.dueDate.value,
+        currency: els.currency.value,
+        custName: els.custName.value.trim() || "Walk-in Customer",
+        custPhone: els.custPhone.value.trim(),
+        custEmail: els.custEmail.value.trim(),
+        tripDetails: els.tripDetails.value.trim(),
+        advancePaid: els.advancePaid.value,
+        footerNote: els.footerNote.value.trim(),
+        items: cleanItems,
+        subtotal,
+        balance,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function saveCurrentToHistory(silent = false) {
+      const list = loadHistory();
+      const payload = getCurrentPayload();
+      if (editingHistoryId) {
+        const idx = list.findIndex((x) => x.id === editingHistoryId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], ...payload };
+          saveHistoryList(list);
+          renderHistory();
+          updateEditingBanner();
+          if (!silent) showToast(`Updated Invoice #${payload.invNumber}`);
+          return;
+        }
+      }
+      const newRecord = {
+        id: "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        ...payload
+      };
+      list.unshift(newRecord);
+      editingHistoryId = newRecord.id;
+      saveHistoryList(list);
+      renderHistory();
+      updateEditingBanner();
+      if (!silent) showToast(`Saved Invoice #${payload.invNumber} to History`);
+    }
+
+    function loadInvoiceIntoEditor(record) {
+      editingHistoryId = record.id;
+      els.invNumber.value = record.invNumber === "—" ? "" : (record.invNumber || "");
+      els.invDate.value = record.invDate || "";
+      els.dueDate.value = record.dueDate || "";
+      els.currency.value = record.currency || "BDT";
+      els.custName.value = record.custName === "Walk-in Customer" ? "" : (record.custName || "");
+      els.custPhone.value = record.custPhone || "";
+      els.custEmail.value = record.custEmail || "";
+      els.tripDetails.value = record.tripDetails || "";
+      els.advancePaid.value = record.advancePaid ?? "";
+      els.footerNote.value = record.footerNote || "";
+      items = Array.isArray(record.items) && record.items.length
+        ? JSON.parse(JSON.stringify(record.items))
+        : [{ desc: "", qty: 1, rate: "" }];
+      renderItemsEditor();
+      renderPreview();
+      updateEditingBanner();
+    }
+
+    function formatRecordMoney(n, currency) {
+      const sym = currency === "USD" ? "$" : "৳";
+      const val = Number.isFinite(n) ? n : 0;
+      return sym + val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      const q = (historySearchEl.value || "").trim().toLowerCase();
+      const filtered = q
+        ? list.filter((r) =>
+            (r.custName || "").toLowerCase().includes(q) ||
+            (r.custPhone || "").toLowerCase().includes(q) ||
+            (r.invNumber || "").toLowerCase().includes(q) ||
+            (r.tripDetails || "").toLowerCase().includes(q)
+          )
+        : list;
+
+      historyCountMobileEl.textContent = String(list.length);
+      historyCountDesktopEl.textContent = String(list.length);
+
+      if (filtered.length === 0) {
+        historyListEl.innerHTML = `
+          <div class="col-span-full text-center py-8 px-4 rounded-xl border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+            ${list.length === 0
+              ? 'No saved invoices yet. Click <strong>Save Invoice</strong> or <strong>Print / Save PDF</strong> to keep a copy here.'
+              : 'No matching invoices found.'}
+          </div>
+        `;
+        return;
+      }
+
+      historyListEl.innerHTML = "";
+      filtered.forEach((rec) => {
+        const isEditing = rec.id === editingHistoryId;
+        const card = document.createElement("div");
+        card.className = `rounded-xl border p-3.5 space-y-2.5 bg-[var(--background)] ${
+          isEditing ? "border-[#02335b] ring-1 ring-[#02335b]" : "border-[var(--border)]"
+        }`;
+        const advNum = parseFloat(rec.advancePaid) || 0;
+        const amountLabel = advNum > 0 ? "Balance" : "Total";
+        const amountVal = advNum > 0 ? rec.balance : rec.subtotal;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-[#02335b]">#${escapeHtml(rec.invNumber || "—")}</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">• ${escapeHtml(rec.invDate || "—")}</span>
+              </div>
+              <div class="text-sm font-bold truncate mt-0.5">${escapeHtml(rec.custName || "Walk-in Customer")}</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(rec.custPhone || rec.tripDetails || "No phone/route")}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">${amountLabel}</div>
+              <div class="text-sm font-extrabold text-[#02335b] tabular-nums">${formatRecordMoney(amountVal, rec.currency)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1 border-t border-[var(--border)]">
+            <button type="button" data-hist-edit="${rec.id}" class="flex-1 min-h-[38px] px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#02335b] text-white hover:opacity-90">
+              Edit
+            </button>
+            <button type="button" data-hist-print="${rec.id}" class="flex-1 min-h-[38px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)]">
+              Print
+            </button>
+            <button type="button" data-hist-del="${rec.id}" aria-label="Delete invoice ${escapeHtml(rec.invNumber || "")}" class="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] text-red-600 hover:bg-red-500/10">
+              Delete
+            </button>
+          </div>
+        `;
+        historyListEl.appendChild(card);
+      });
+    }
+
+    historySearchEl.addEventListener("input", renderHistory);
+
+    historyListEl.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-hist-edit]");
+      const printBtn = e.target.closest("[data-hist-print]");
+      const delBtn = e.target.closest("[data-hist-del]");
+      const list = loadHistory();
+
+      if (editBtn) {
+        const rec = list.find((x) => x.id === editBtn.dataset.histEdit);
+        if (!rec) return;
+        loadInvoiceIntoEditor(rec);
+        switchMobileTab("edit");
+        showToast(`Loaded Invoice #${rec.invNumber} for editing`);
+      } else if (printBtn) {
+        const rec = list.find((x) => x.id === printBtn.dataset.histPrint);
+        if (!rec) return;
+        loadInvoiceIntoEditor(rec);
+        switchMobileTab("preview");
+        setTimeout(() => window.print(), 120);
+      } else if (delBtn) {
+        const id = delBtn.dataset.histDel;
+        const next = list.filter((x) => x.id !== id);
+        if (editingHistoryId === id) {
+          editingHistoryId = null;
+          updateEditingBanner();
+        }
+        saveHistoryList(next);
+        renderHistory();
+        showToast("Deleted invoice from history");
+      }
+    });
+
+    document.getElementById("clearAllHistoryBtn").addEventListener("click", () => {
+      const list = loadHistory();
+      if (!list.length) return;
+      if (confirm("Delete all saved invoices from history?")) {
+        editingHistoryId = null;
+        updateEditingBanner();
+        saveHistoryList([]);
+        renderHistory();
+        showToast("Cleared invoice history");
+      }
+    });
+
     function clearDemo() {
       const today = new Date().toISOString().slice(0, 10);
+      editingHistoryId = null;
+      updateEditingBanner();
       els.invNumber.value = "";
       els.invDate.value = today;
       els.dueDate.value = "";
@@ -467,41 +749,53 @@
       items = [{ desc: "", qty: 1, rate: "" }];
       renderItemsEditor();
       renderPreview();
+      renderHistory();
       switchMobileTab("edit");
       els.custName.focus();
     }
 
     document.getElementById("clearDemoBtn").addEventListener("click", clearDemo);
     document.getElementById("clearDemoMobileBtn").addEventListener("click", clearDemo);
+    document.getElementById("cancelEditBtn").addEventListener("click", clearDemo);
+
+    document.getElementById("saveHistoryBtn").addEventListener("click", () => saveCurrentToHistory(false));
+    document.getElementById("saveHistoryMobileBtn").addEventListener("click", () => saveCurrentToHistory(false));
 
     function handlePrint() {
+      saveCurrentToHistory(true);
       window.print();
     }
     document.getElementById("printBtn").addEventListener("click", handlePrint);
     document.getElementById("printMobileBtn").addEventListener("click", handlePrint);
 
-    const editorPane = document.getElementById("editorPane");
-    const previewPane = document.getElementById("previewPane");
-    const tabEditBtn = document.getElementById("tabEditBtn");
-    const tabPreviewBtn = document.getElementById("tabPreviewBtn");
-
     function switchMobileTab(tab) {
+      const activeCls = "py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#02335b] text-white transition";
+      const idleCls = "py-2 text-xs sm:text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition";
+
+      editorPane.classList.add("hidden", "lg:block");
+      previewPane.classList.add("hidden", "lg:block");
+      historyPane.classList.add("hidden", "lg:block");
+
+      tabEditBtn.className = idleCls;
+      tabPreviewBtn.className = idleCls;
+      tabHistoryBtn.className = idleCls;
+
       if (tab === "preview") {
-        editorPane.classList.add("hidden", "lg:block");
         previewPane.classList.remove("hidden");
-        tabPreviewBtn.className = "py-2.5 text-sm font-semibold rounded-lg bg-[#02335b] text-white transition";
-        tabEditBtn.className = "py-2.5 text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition";
+        tabPreviewBtn.className = activeCls;
+      } else if (tab === "history") {
+        historyPane.classList.remove("hidden");
+        tabHistoryBtn.className = activeCls;
       } else {
         editorPane.classList.remove("hidden");
-        previewPane.classList.add("hidden", "lg:block");
-        tabEditBtn.className = "py-2.5 text-sm font-semibold rounded-lg bg-[#02335b] text-white transition";
-        tabPreviewBtn.className = "py-2.5 text-sm font-semibold rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition";
+        tabEditBtn.className = activeCls;
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     tabEditBtn.addEventListener("click", () => switchMobileTab("edit"));
     tabPreviewBtn.addEventListener("click", () => switchMobileTab("preview"));
+    tabHistoryBtn.addEventListener("click", () => switchMobileTab("history"));
 
     document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -527,6 +821,7 @@
 
     renderItemsEditor();
     renderPreview();
+    renderHistory();
   </script>
 </body>
 </html>
